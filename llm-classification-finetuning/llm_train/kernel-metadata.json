@@ -1,0 +1,16 @@
+{
+  "id": "ramananramesh/lmsys-qwen-lora-train",
+  "title": "lmsys qwen lora train",
+  "code_file": "train.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "competition_sources": [
+    "llm-classification-finetuning"
+  ],
+  "model_sources": [
+    "qwen-lm/qwen2.5/transformers/1.5b-instruct/1"
+  ]
+}

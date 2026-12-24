@@ -1,0 +1,12 @@
+{
+  "id": "ramananramesh/lmsys-qwen-lora-infer",
+  "title": "lmsys qwen lora infer",
+  "code_file": "infer.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "competition_sources": ["llm-classification-finetuning"],
+  "kernel_sources": ["ramananramesh/lmsys-qwen-lora-train"]
+}

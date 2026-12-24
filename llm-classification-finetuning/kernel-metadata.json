@@ -1,0 +1,11 @@
+{
+  "id": "ramananramesh/llm-classification-finetuning-tfidf-lgb",
+  "title": "llm-classification-finetuning tfidf lgb",
+  "code_file": "solution.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "competition_sources": ["llm-classification-finetuning"]
+}
