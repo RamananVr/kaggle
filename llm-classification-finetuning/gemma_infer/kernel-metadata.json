@@ -1,0 +1,14 @@
+{
+  "id": "ramananramesh/lmsys-gemma2-9b-qlora-infer",
+  "title": "lmsys gemma2 9b qlora infer",
+  "code_file": "infer.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "competition_sources": ["llm-classification-finetuning"],
+  "dataset_sources": ["emiz6413/lmsys-wheel-files", "ggjhkjgd/thgtrg78"],
+  "model_sources": ["emiz6413/gemma-2/Transformers/gemma-2-9b-it-4bit/1"],
+  "docker_image": "gcr.io/kaggle-private-byod/python@sha256:436e0a65b25fcc09cd6dbf95c9eff0e90121e967dee4f12a3009222e459da6db"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "ramananramesh/lmsys-qwen7b-lora-infer",
+  "title": "lmsys qwen7b lora infer",
+  "code_file": "infer.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "competition_sources": ["llm-classification-finetuning"],
+  "model_sources": ["qwen-lm/qwen2.5/transformers/7b-instruct/1"],
+  "dataset_sources": ["ramananramesh/lmsys-qwen7b-lora-adapter"]
+}
