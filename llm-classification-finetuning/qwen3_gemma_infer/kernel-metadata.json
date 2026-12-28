@@ -1,0 +1,13 @@
+{
+  "id": "ramananramesh/lmsys-qwen3-gemma2-ensemble",
+  "title": "lmsys qwen3 gemma2 ensemble",
+  "code_file": "infer.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "competition_sources": ["llm-classification-finetuning"],
+  "model_sources": ["qwen-lm/qwen-3/transformers/8b/1", "emiz6413/gemma-2/Transformers/gemma-2-9b-it-4bit/1"],
+  "dataset_sources": ["ramananramesh/lmsys-qwen3-8b-lora-adapter", "ggjhkjgd/thgtrg78", "ramananramesh/bitsandbytes-wheel"]
+}
