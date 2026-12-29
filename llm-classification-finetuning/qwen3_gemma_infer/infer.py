@@ -27,7 +27,7 @@ def raw(s):
     try: return [x if x else "" for x in json.loads(s)]
     except Exception: return [str(s)]
 
-def run(model, tok, seqs, tag):
+def run(model, tok, seqs, tag, deadline=None):
     dev = next(model.parameters()).device; ti = time.time()
     order = np.argsort([len(s) for s in seqs]); out = np.zeros((len(seqs), 3), np.float32); BS = 4
     with torch.no_grad():
@@ -38,8 +38,10 @@ def run(model, tok, seqs, tag):
             with torch.autocast("cuda", dtype=torch.float16):
                 lg = model(input_ids=x.to(dev), attention_mask=m.to(dev)).logits
             out[ids] = torch.softmax(lg.float(), -1).cpu().numpy()
+            if deadline and time.time() > deadline:
+                out[order[k+BS:]] = np.nan; print(tag, f"hit time cap after {k+BS} of {len(seqs)} rows", flush=True); break
     print(tag, "inferred", len(seqs), f"rows in {(time.time()-ti)/60:.1f}m", flush=True)
-    out = np.nan_to_num(out, nan=1/3); return out / out.sum(1, keepdims=True)
+    return out   # rows not reached (time cap) stay NaN
 
 def check_on_gpu(model, tag, tl):
     places = set(map(str, getattr(model, "hf_device_map", {"": "cuda"}).values()))
@@ -63,25 +65,28 @@ check_on_gpu(model, "qwen3", tl)
 model.config.pad_token_id = tok.pad_token_id
 model = PeftModel.from_pretrained(model, QWEN_AD).merge_and_unload().eval()
 p_qwen = run(model, tok, [build(P[i], A[i], B[i]) for i in range(len(test))], "qwen3")
+p_qwen = np.nan_to_num(p_qwen, nan=1/3); p_qwen /= p_qwen.sum(1, keepdims=True)
 del model; gc.collect(); torch.cuda.empty_cache()
 
 # --- Gemma-2 9B 4-bit (input format of the public notebook it was trained with) ---
 gtok = AutoTokenizer.from_pretrained(GEMMA); gtok.add_eos_token = True; gtok.padding_side = "right"
 text = ["<prompt>: " + " ".join(raw(p)) + "\n\n<response_a>: " + " ".join(raw(a)) + "\n\n<response_b>: " + " ".join(raw(b))
         for p, a, b in zip(test.prompt, test.response_a, test.response_b)]
-gseqs = gtok(text, max_length=2046, truncation=True)["input_ids"]
+gseqs = gtok(text, max_length=1278, truncation=True)["input_ids"]
 gseqs = [q if q[-1] == gtok.eos_token_id else q + [gtok.eos_token_id] for q in gseqs]
-gseqs = [q if q[0] == gtok.bos_token_id else [gtok.bos_token_id] + q for q in gseqs]   # Gemma needs BOS first (q already ends with EOS, max 2047 tokens)
+gseqs = [q if q[0] == gtok.bos_token_id else [gtok.bos_token_id] + q for q in gseqs]   # Gemma needs BOS first (q already ends with EOS, max 1279 tokens)
 print("gemma ends with eos:", all(q[-1] == gtok.eos_token_id for q in gseqs), "bos first:", gseqs[0][0] == gtok.bos_token_id, flush=True)  # transformers ignores add_eos_token
 tl = time.time()
 gmodel = AutoModelForSequenceClassification.from_pretrained(GEMMA, num_labels=3, device_map="auto",
                                                             max_memory={0: "14GiB", 1: "14GiB"}, use_cache=False)
 check_on_gpu(gmodel, "gemma2", tl)
 gmodel = PeftModel.from_pretrained(gmodel, GEMMA_AD).eval()
-p_gemma = run(gmodel, gtok, gseqs, "gemma2")
+p_gemma = run(gmodel, gtok, gseqs, "gemma2", deadline=t0 + 8.25 * 3600)   # stay well inside Kaggle's 9h limit
 
 print("qwen3 probs:\n", np.round(p_qwen[:5], 3), "\ngemma2 probs:\n", np.round(p_gemma[:5], 3), flush=True)
-final = 0.55 * p_qwen + 0.45 * p_gemma
+done = ~np.isnan(p_gemma).any(1)
+print("gemma covered", int(done.sum()), "of", len(done), "rows; Qwen3 alone used for the rest", flush=True)
+final = p_qwen.copy(); final[done] = 0.55 * p_qwen[done] + 0.45 * p_gemma[done]
 pd.DataFrame({"id": test.id, "winner_model_a": final[:, 0], "winner_model_b": final[:, 1], "winner_tie": final[:, 2]}).to_csv(
     "/kaggle/working/submission.csv", index=False)
 print(pd.read_csv("/kaggle/working/submission.csv").head(), f"\ntotal {(time.time()-t0)/60:.1f}m")
