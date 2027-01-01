@@ -10,8 +10,8 @@ from safetensors.torch import load_file
 DEBUG = "--debug" in sys.argv
 MODEL = os.environ.get("BASE", "Qwen/Qwen2.5-7B-Instruct")
 OUT = os.path.expanduser(os.environ.get("OUT", "~/run_debug" if DEBUG else "~/run"))
-MAX_LEN, P_MAX = 1280, 256
-BS, ACCUM, SAVE_EVERY = 4, 4, 200
+MAX_LEN, P_MAX = int(os.environ.get("MAX_LEN", "1280")), 256
+BS, ACCUM, SAVE_EVERY = int(os.environ.get("BS", "4")), int(os.environ.get("ACCUM", "4")), 200
 LR = float(os.environ.get("LR", "5e-5"))
 os.makedirs(OUT, exist_ok=True)
 torch.manual_seed(0); random.seed(0)
